@@ -24,6 +24,9 @@ public struct OIDCFlowCookie<Extra: Codable & Sendable>: Codable, Sendable {
     public var pendingAt: Date?
     /// The app's own part.
     public var extra: Extra
+    /// The `Extra` type the cookie was sealed with; a cookie only opens as the same type, so the flows an app tells
+    /// apart by type (e.g. login and linking) cannot stand in for each other.
+    let extraType: String
 
     /// Creates the state of a new flow.
     /// - Parameters:
@@ -40,7 +43,11 @@ public struct OIDCFlowCookie<Extra: Codable & Sendable>: Codable, Sendable {
         self.startedAt = startedAt
         self.returnTo = returnTo
         self.extra = extra
+        self.extraType = Self.extraTypeName
     }
+
+    /// The name sealed into the cookie for `Extra`.
+    static var extraTypeName: String { String(reflecting: Extra.self) }
 
     /// Encodes the flow as JSON and seals it.
     /// - Parameter cipher: The server's token cipher.
@@ -60,6 +67,7 @@ public struct OIDCFlowCookie<Extra: Codable & Sendable>: Codable, Sendable {
     public static func open(_ value: String?, cipher: TokenCipher, now: Date) -> OIDCFlowCookie? {
         guard let json = cipher.open(value),
               let cookie = try? JSONDecoder().decode(OIDCFlowCookie.self, from: Data(json.utf8)) else { return nil }
+        guard cookie.extraType == extraTypeName else { return nil }
         let reference = max(cookie.startedAt, cookie.pendingAt ?? cookie.startedAt)
         guard now.timeIntervalSince(reference) <= lifetime, reference <= now.addingTimeInterval(60) else { return nil }
         return cookie

@@ -94,6 +94,18 @@ struct TokenCipherTests {
         #expect(permissions == 0o600)
     }
 
+    @Test func unreadableDefaultFileThrowsAndIsKept() throws {
+        let dir = try tempDirectory()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let keyFile = dir.appendingPathComponent("token.key")
+        let binary = Data([0xff, 0xfe, 0x00, 0x80] + Array(repeating: UInt8(0xc3), count: 28))
+        try binary.write(to: keyFile)
+        #expect(throws: TokenKeyError.self) {
+            try TokenKeyLoader.load(key: nil, file: nil, defaultFile: keyFile.path, logger: logger)
+        }
+        #expect(try Data(contentsOf: keyFile) == binary)
+    }
+
     @Test func noSourceGivesRandomKey() throws {
         let first = try TokenKeyLoader.load(key: nil, file: nil, defaultFile: nil, logger: logger)
         let second = try TokenKeyLoader.load(key: nil, file: nil, defaultFile: nil, logger: logger)

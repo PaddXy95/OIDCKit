@@ -45,6 +45,13 @@ struct OIDCFlowCookieTests {
         #expect(OIDCFlowCookie<Other>.open(sealed, cipher: cipher, now: now) == nil)
     }
 
+    @Test func cookieOfOtherExtraTypeIsNilEvenIfItWouldDecode() throws {
+        struct Lenient: Codable, Sendable { var kind: String? }
+        let sealed = try cookie.seal(cipher)
+        #expect(OIDCFlowCookie<OIDCNoExtra>.open(sealed, cipher: cipher, now: now) == nil)
+        #expect(OIDCFlowCookie<Lenient>.open(sealed, cipher: cipher, now: now) == nil)
+    }
+
     @Test func tamperedCookieRejected() throws {
         var sealed = try cookie.seal(cipher)
         let last = sealed.removeLast()

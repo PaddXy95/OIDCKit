@@ -65,8 +65,8 @@ public enum TokenKeyLoader {
     ///   - defaultFile: Where the generated key lives when neither is set; `nil` gives a random, unsaved key.
     ///   - logger: Logs a notice when a key file is generated.
     /// - Returns: The server key.
-    /// - Throws: `TokenKeyError` when a key is not 32 bytes of Base64, a key file cannot be read, or `defaultFile`
-    ///   cannot be created.
+    /// - Throws: `TokenKeyError` when a key is not 32 bytes of Base64, a key file cannot be read (an existing
+    ///   `defaultFile` is never replaced), or `defaultFile` cannot be created.
     public static func load(key: String?, file: String?, defaultFile: String?, logger: Logger) throws -> SymmetricKey {
         if let key {
             return try decode(key, source: "TOKEN_KEY")
@@ -80,7 +80,12 @@ public enum TokenKeyLoader {
         guard let defaultFile else {
             return SymmetricKey(size: .bits256)
         }
-        if let contents = FileManager.default.contents(atPath: defaultFile), let text = String(data: contents, encoding: .utf8) {
+        if FileManager.default.fileExists(atPath: defaultFile) {
+            // Never overwrite an existing key file: every secret sealed with it would become unreadable.
+            guard let contents = FileManager.default.contents(atPath: defaultFile),
+                  let text = String(data: contents, encoding: .utf8) else {
+                throw TokenKeyError(message: "\(defaultFile): cannot read the key file (expected 32 bytes as Base64).")
+            }
             return try decode(text, source: defaultFile)
         }
         let generated = SymmetricKey(size: .bits256)
