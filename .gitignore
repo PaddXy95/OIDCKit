@@ -1,0 +1,8 @@
+.build/
+.swiftpm/
+DerivedData/
+.DS_Store
+
+# Local tool folders (Claude Code config, agent working notes)
+.claude/
+.superpowers/
