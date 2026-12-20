@@ -39,7 +39,7 @@ public struct OIDCKeySet: Sendable {
     }
 }
 
-/// Checks an ID token (spec „Ablauf“, callback step 4): algorithm, signature, `iss`, `aud`/`azp`, `exp`/`iat`, `nonce`.
+/// Checks an ID token: algorithm, signature, `iss`, `aud`/`azp`, `exp`/`iat`, `nonce`.
 public struct OIDCTokenValidator: Sendable {
     /// Creates a validator.
     public init() {}

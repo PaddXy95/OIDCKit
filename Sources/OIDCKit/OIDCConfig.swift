@@ -24,7 +24,7 @@ public struct OIDCConfig: Sendable, Equatable {
     ///   - clientID: The client ID.
     ///   - clientSecret: The client secret.
     ///   - redirectURL: The callback URL registered at the provider.
-    ///   - displayName: The name shown to users (default „SSO“).
+    ///   - displayName: The name shown to users (default "SSO").
     ///   - scopes: The scopes (default `openid profile email`).
     ///   - extraAuthorizationParameters: Further authorization parameters (default none).
     public init(issuer: String, clientID: String, clientSecret: String, redirectURL: URL, displayName: String = "SSO",
